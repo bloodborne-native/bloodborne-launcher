@@ -550,6 +550,7 @@
   },
   "updates": {
     "title": "Atualizações",
+    "managed": "O RecompLauncher instala e atualiza o Bloodborne para você.",
     "automatic": "Buscar novas versões automaticamente",
     "automaticHint": "Verifica o GitHub quando o launcher inicia e a cada seis horas. Você instala os downloads manualmente.",
     "installed": "Instalada: {{version}}",

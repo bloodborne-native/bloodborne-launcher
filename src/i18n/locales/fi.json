@@ -356,6 +356,7 @@
   },
   "updates": {
     "title": "Päivitykset",
+    "managed": "RecompLauncher asentaa ja päivittää Bloodbornen puolestasi.",
     "automatic": "Tarkista uudet versiot automaattisesti",
     "automaticHint": "Tarkistaa GitHubin, kun käynnistin käynnistyy, ja kuuden tunnin välein. Asennat lataukset itse.",
     "installed": "Asennettu: {{version}}",

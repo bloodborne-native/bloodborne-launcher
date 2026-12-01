@@ -107,6 +107,34 @@ fn launcher_data_dir(override_path: Option<PathBuf>) -> Result<PathBuf, String> 
     }
 }
 
+/// The data folder asked for: BB_LAUNCHER_DATA_DIR, else, when RecompLauncher starts the app
+/// (RECOMPLAUNCHER=1), its folder for the game's data (RECOMPLAUNCHER_DATA), which it moves, backs
+/// up and keeps through updates. Without either, the usual place (platform::data_dir).
+fn data_override() -> Option<PathBuf> {
+    std::env::var_os("BB_LAUNCHER_DATA_DIR").map(PathBuf::from).or_else(|| {
+        updates::managed_by_recomplauncher()
+            .then(|| std::env::var_os("RECOMPLAUNCHER_DATA"))
+            .flatten()
+            .filter(|data| !data.is_empty())
+            .map(PathBuf::from)
+    })
+}
+
+/// `--game <path>` or `--game=<path>`: the game folder to use (RecompLauncher passes the player's
+/// copy with `--play`).
+fn game_argument(arguments: &[String]) -> Option<String> {
+    let mut arguments = arguments.iter();
+    while let Some(argument) = arguments.next() {
+        if argument == "--game" {
+            return arguments.next().cloned();
+        }
+        if let Some(path) = argument.strip_prefix("--game=") {
+            return Some(path.to_string());
+        }
+    }
+    None
+}
+
 /// Start-up options (launcher.json) and their defaults; unknown keys are kept.
 fn default_settings() -> Map<String, Value> {
     let v = json!({
@@ -377,6 +405,7 @@ async fn load_config(state: State<'_ , AppState>) -> Result<Value, String> {
         },
         "bundled": p.bundled,
         "version": updates::installed_version(), // a candidate's too (0.9.0-rc.2)
+        "updates_managed": updates::managed_by_recomplauncher(),
         "platform": std::env::consts::OS,
         "memory_mb": system_memory_mb(),
         "running": state.game.lock().map(|g| g.child.is_some()).unwrap_or(false),
@@ -1278,7 +1307,7 @@ fn stop(state: State<AppState>) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let data = match launcher_data_dir(std::env::var_os("BB_LAUNCHER_DATA_DIR").map(PathBuf::from)) {
+    let data = match launcher_data_dir(data_override()) {
         Ok(data) => data,
         Err(error) => { eprintln!("Launcher data: {error}"); std::process::exit(1); }
     };
@@ -1305,7 +1334,14 @@ pub fn run() {
                 if let Err(error) = profiles::recover_operations(&state.paths.data) { eprintln!("Profile recovery: {error}"); }
             }
             drop(game);
-            if std::env::args().any(|a| a == "--play") {
+            // `--game <path>`: that folder becomes the game folder, as if chosen on the Home tab.
+            let arguments: Vec<String> = std::env::args().collect();
+            if let Some(path) = game_argument(&arguments) {
+                let mut settings = load_settings(&state.paths);
+                settings.insert("game_dir".into(), json!(path));
+                if let Err(error) = write_settings(&state.paths, settings) { eprintln!("--game: {error}"); }
+            }
+            if arguments.iter().any(|a| a == "--play") {
                 let handle = app.handle().clone();
                 let state = app.state::<AppState>();
                 if let Err(e) = start_game(&handle, &state, None) {
@@ -1382,6 +1418,14 @@ mod save_tests {
         super::migrate_thd_token(&p).unwrap();
         assert_eq!(super::thd_token::saved(&dir).as_deref(), Some("newer"));
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+    #[test]
+    fn game_argument_takes_both_forms() {
+        let args = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(super::game_argument(&args(&["app", "--play", "--game", "/Games/CUSA03173"])).as_deref(), Some("/Games/CUSA03173"));
+        assert_eq!(super::game_argument(&args(&["app", "--game=/Games/My Dump", "--play"])).as_deref(), Some("/Games/My Dump"));
+        assert_eq!(super::game_argument(&args(&["app", "--play"])), None);
+        assert_eq!(super::game_argument(&args(&["app", "--game"])), None);
     }
     #[test]
     fn launcher_data_defaults_and_absolute_override_are_explicit() {

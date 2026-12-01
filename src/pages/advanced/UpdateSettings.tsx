@@ -16,6 +16,13 @@ export function UpdateSettings() {
     : release.data === null ? t("updates.noRelease")
     : release.data?.newer ? t("updates.available", { version: release.data.version })
     : t("updates.current");
+  if (config?.updates_managed) {
+    return (
+      <SettingsSection title={t("updates.title")}>
+        <SettingRow title={t("updates.installed", { version: config.version })} description={t("updates.managed")} />
+      </SettingsSection>
+    );
+  }
   return (
     <SettingsSection title={t("updates.title")}>
       <SwitchRow title={t("updates.automatic")} description={t("updates.automaticHint")}

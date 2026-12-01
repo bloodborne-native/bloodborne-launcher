@@ -354,6 +354,7 @@
   },
   "updates": {
     "title": "更新",
+    "managed": "RecompLauncher が Bloodborne のインストールとアップデートを行います。",
     "automatic": "新しいバージョンを自動確認",
     "automaticHint": "ランチャーの起動時と6時間ごとに GitHub を確認します。ダウンロードしたものは手動でインストールします。",
     "installed": "インストール済み：{{version}}",

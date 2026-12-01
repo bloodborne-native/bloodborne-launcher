@@ -7,7 +7,8 @@ const SIX_HOURS = 6 * 60 * 60 * 1000;
 /** Shared across the banner and settings; failures never block local launcher data. */
 export function useRelease() {
   const { data: config } = useConfig();
-  const automatic = !!config && (config.settings.check_updates ?? true);
+  // Under RecompLauncher (updates_managed) it installs the updates: no check here.
+  const automatic = !!config && !config.updates_managed && (config.settings.check_updates ?? true);
   return useQuery({
     queryKey: queryKeys.release,
     queryFn: api.checkRelease,

@@ -354,6 +354,7 @@
   },
   "updates": {
     "title": "업데이트",
+    "managed": "RecompLauncher가 Bloodborne를 설치하고 업데이트합니다.",
     "automatic": "새 버전 자동 확인",
     "automaticHint": "런처를 시작할 때와 6시간마다 GitHub를 확인합니다. 다운로드한 파일은 직접 설치합니다.",
     "installed": "설치된 버전: {{version}}",

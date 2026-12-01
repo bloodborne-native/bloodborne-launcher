@@ -87,6 +87,8 @@ export type Config = {
   online_password_saved?: boolean;
   /** A Hunter's Dream sign-in token is saved (its own file; the page never sees it). */
   thd_token_saved?: boolean;
+  /** RecompLauncher started the app (RECOMPLAUNCHER=1): it installs the updates, so no check runs. */
+  updates_managed?: boolean;
 };
 
 export type Mod = { name: string; enabled: boolean };

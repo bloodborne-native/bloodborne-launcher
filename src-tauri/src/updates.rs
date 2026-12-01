@@ -122,8 +122,17 @@ fn decode_releases(
     }))
 }
 
+/// RecompLauncher installs and updates the app when it starts it (`RECOMPLAUNCHER=1`): the
+/// launcher then makes no update check of its own, so two updaters never act on one app.
+pub fn managed_by_recomplauncher() -> bool {
+    std::env::var_os("RECOMPLAUNCHER").is_some_and(|value| value == "1")
+}
+
 #[tauri::command]
 pub async fn check_release() -> Result<Option<ReleaseInfo>, String> {
+    if managed_by_recomplauncher() {
+        return Ok(None);
+    }
     let installed = installed_version();
     let candidate = is_candidate(installed);
     let client = reqwest::Client::builder()

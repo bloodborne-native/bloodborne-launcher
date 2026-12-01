@@ -65,6 +65,8 @@ const config: Config = {
   running: false,
   online_password_saved: false,
   thd_token_saved: false,
+  // ?recomplauncher (browser preview): started by RecompLauncher, which installs the updates.
+  updates_managed: typeof window !== "undefined" && new URLSearchParams(window.location.search).has("recomplauncher"),
 };
 
 let mods: Mod[] = [

@@ -354,6 +354,7 @@
   },
   "updates": {
     "title": "更新",
+    "managed": "RecompLauncher 會為你安裝和更新 Bloodborne。",
     "automatic": "自動檢查新版本",
     "automaticHint": "啟動器啟動時以及每六小時檢查一次 GitHub。下載的檔案需手動安裝。",
     "installed": "已安裝：{{version}}",

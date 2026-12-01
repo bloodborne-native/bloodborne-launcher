@@ -356,6 +356,7 @@
   },
   "updates": {
     "title": "Mises à jour",
+    "managed": "RecompLauncher installe et met à jour Bloodborne pour vous.",
     "automatic": "Rechercher automatiquement les nouvelles versions",
     "automaticHint": "Vérifie GitHub au démarrage du launcher et toutes les six heures. Les téléchargements s’installent manuellement.",
     "installed": "Version installée : {{version}}",

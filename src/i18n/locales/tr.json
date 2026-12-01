@@ -356,6 +356,7 @@
   },
   "updates": {
     "title": "Güncellemeler",
+    "managed": "RecompLauncher, Bloodborne'u sizin için yükler ve günceller.",
     "automatic": "Yeni sürümleri otomatik denetle",
     "automaticHint": "Başlatıcı açıldığında ve her altı saatte bir GitHub’ı denetler. İndirmeleri kendiniz kurarsınız.",
     "installed": "Kurulu: {{version}}",
