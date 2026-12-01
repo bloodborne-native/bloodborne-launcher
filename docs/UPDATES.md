@@ -25,6 +25,9 @@ which `packaging/version.sh` keeps equal to the app's.
   are manual, and nothing in the app or the saves is changed.
 - **Advanced → Updates:** the installed version, the check status, **Check now**, and **Check for
   new versions automatically** (`check_updates`, on by default; manual checks always work).
+- **Under RecompLauncher** (it starts the app with `RECOMPLAUNCHER=1`): no check at all, since
+  RecompLauncher installs the releases. **Advanced → Updates** shows the installed version and
+  "RecompLauncher installs and updates Bloodborne for you."
 - Offline, rate limits and bad responses show a retryable status and never block Play. Requests
   carry no account, token or player data; 10-second timeout, 512 KiB limit.
 

@@ -50,7 +50,8 @@ again.
 ## Storage
 
 In the data folder (see the README's [Platforms](../README.md#platforms-and-screen-sizes);
-`BB_LAUNCHER_DATA_DIR` replaces it for tests):
+`BB_LAUNCHER_DATA_DIR` replaces it for tests; when RecompLauncher starts the app
+(`RECOMPLAUNCHER=1`) without it, it is RecompLauncher's `RECOMPLAUNCHER_DATA`):
 
 | Where | What |
 |---|---|
