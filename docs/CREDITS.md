@@ -42,6 +42,11 @@ edited-save handling are the launcher's own. The game-file formats it reads (DCX
 PARAM, TPF) are the ones documented by the FromSoftware modding community (SoulsFormats); the
 readers in `game_data.rs` are the launcher's own.
 
+Which slots the game still lists (a byte per slot in the profile, `userdata0010`, at 0x108c;
+deleting a character in the game clears it and leaves the slot file) comes from
+[Supermedo/bloodborne_pc `windows-v1.9.8`](https://github.com/Supermedo/bloodborne_pc/releases/tag/windows-v1.9.8)
+(GPL-2.0, `launcher/bbport_saves.py`). The check in `save_editor.rs` is the launcher's own.
+
 The base HP and stamina progression used when Vitality or Endurance changes was checked against
 the public [Bloodborne Wiki Vitality](https://www.bloodborne-wiki.com/2015/05/vitality.html) and
 [Endurance](https://www.bloodborne-wiki.com/2015/05/endurance.html) tables

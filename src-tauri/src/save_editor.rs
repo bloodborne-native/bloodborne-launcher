@@ -392,6 +392,34 @@ pub fn rewrite(savedata: &Path, edit: &Edit) -> Result<()> {
     fs::write(path, bytes).map_err(|e| e.to_string())
 }
 
+/// The profile (userdata0010) has one byte per slot at 0x108c: 1 while the game lists that
+/// character. Deleting a character in the game sets its byte to 0 and leaves the slot file as it
+/// was. Location from Supermedo/bloodborne_pc (windows-v1.9.8, launcher/bbport_saves.py).
+const PROFILE_LISTED: usize = 0x108c;
+
+/// The slots the profile lists, or None when it cannot tell (no profile, too short, or a byte
+/// other than 0 or 1 there: another layout). Then every slot file with a character is shown.
+pub(crate) fn listed_slots(profile: &[u8]) -> Option<[bool; 10]> {
+    let flags = profile.get(PROFILE_LISTED..PROFILE_LISTED + 10)?;
+    if flags.iter().any(|&flag| flag > 1) {
+        return None;
+    }
+    let mut listed = [false; 10];
+    for (slot, &flag) in flags.iter().enumerate() {
+        listed[slot] = flag == 1;
+    }
+    Some(listed)
+}
+
+fn profile_listed(set: &Path) -> Option<[bool; 10]> {
+    let profile = set.join("userdata0010");
+    let meta = fs::symlink_metadata(&profile).ok()?;
+    if !meta.file_type().is_file() {
+        return None;
+    }
+    listed_slots(&fs::read(profile).ok()?)
+}
+
 pub fn list(user: &Path) -> Result<Vec<Character>> {
     let mut found = Vec::new();
     if !real_dir(&user.join("savedata"))? || !real_dir(&user.join("savedata/1"))? {
@@ -402,7 +430,11 @@ pub fn list(user: &Path) -> Result<Vec<Character>> {
         if !real_dir(&user.join("savedata/1").join(title))? || !real_dir(&set)? {
             continue;
         }
+        let listed = profile_listed(&set);
         for slot in 0..10 {
+            if listed.is_some_and(|listed| !listed[slot as usize]) {
+                continue; // deleted in the game
+            }
             let path = slot_path(user, title, slot)?;
             match fs::symlink_metadata(&path) {
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
@@ -580,6 +612,38 @@ mod tests {
                 .len(),
             1
         );
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn characters_deleted_in_the_game_are_not_listed() {
+        let root = fs::canonicalize(std::env::temp_dir())
+            .unwrap()
+            .join(format!(
+                "bb-editor-deleted-{}-{}",
+                std::process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos()
+            ));
+        let user = root.join("user");
+        let set = user.join("savedata/1/CUSA03173/SPRJ0005");
+        fs::create_dir_all(&set).unwrap();
+        fs::write(set.join("userdata0000"), sample()).unwrap();
+        fs::write(set.join("userdata0001"), sample()).unwrap();
+        // Without a profile every slot file with a character is shown.
+        let slots = |user: &Path| list(user).unwrap().iter().map(|c| c.slot).collect::<Vec<_>>();
+        assert_eq!(slots(&user), [0, 1]);
+        // The profile lists slot 1 only: slot 0 was deleted in the game.
+        let mut profile = vec![0; 0x40000];
+        profile[PROFILE_LISTED + 1] = 1;
+        fs::write(set.join("userdata0010"), &profile).unwrap();
+        assert_eq!(slots(&user), [1]);
+        // A byte other than 0 or 1 there is another layout: nothing is hidden.
+        profile[PROFILE_LISTED + 5] = 7;
+        fs::write(set.join("userdata0010"), &profile).unwrap();
+        assert_eq!(slots(&user), [0, 1]);
         fs::remove_dir_all(&root).unwrap();
     }
 
