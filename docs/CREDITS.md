@@ -3,8 +3,8 @@
 [← Documentation](README.md)
 
 The launcher was developed in [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac)
-and moved into this repository with its history. It is licensed under GPL-2.0-or-later; see
-[LICENSE](../LICENSE).
+and moved into this repository with its history. It is licensed under GPL-3.0-or-later since
+2026-12-15 (GPL-2.0-or-later before); see [LICENSE](../LICENSE). Code taken from GPL-2.0-or-later projects (shadPS4, bbport up to 0.7 and others) keeps its notices; their "or later" terms let it be distributed under GPL-3.0.
 
 The runtime it launches is built on [bbport](https://github.com/deadinside28/bloodborne_pc) by
 deadinside28 and [shadPS4](https://github.com/shadps4-emu/shadPS4). Their credits and the other

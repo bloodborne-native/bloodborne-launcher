@@ -3,7 +3,7 @@ name = "bloodborne-launcher"
 default-run = "bloodborne-launcher"
 version = "0.10.3"
 edition = "2021"
-license = "GPL-2.0-or-later"
+license = "GPL-3.0-or-later"
 description = "Launcher for bloodborne_mac"
 
 # The app as a library: desktop's main.rs and the iOS/Android projects (src-tauri/gen) call run().
